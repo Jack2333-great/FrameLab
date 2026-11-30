@@ -843,7 +843,7 @@ int main(int argc, char** argv)
     check(window.businessController()->findChild<QLineEdit*>("processNameEdit")->text() == "Typing-not-yet-committed.exe",
           "Quick text editingFinished commits through original slots");
     window.rootObject()->forceActiveFocus();
-    auto* chart = dynamic_cast<FrameTimeChartWidget*>(window.businessController()->findChild<QChartView*>("frameTimeChartWidget"));
+    auto* chart = window.businessController()->findChild<FrameTimeChartWidget*>("frameTimeChartWidget");
     chart->addFrame({1, 16.7}); chart->addFrame({2, 22}); bridge->refresh();
     check(bridge->data().value("curve").toMap().value("points").toList().size() >= 2, "real-time curve values reach Quick vector plot");
     bridge->edit("sourceModeCombo", sourceCombo->findData(0));
@@ -1249,7 +1249,7 @@ int main(int argc, char** argv)
             window.restoreFromTray(); window.preferences()->setCloseToTray(false); pump(100);
         }
         check(owner->playerResult().gameName=="Workflow fixture", "monitoring does not overwrite the previous report");
-        check(static_cast<FrameTimeChartWidget*>(owner->findChild<QChartView*>("frameTimeChartWidget"))->curveSnapshot().value("points").toList().isEmpty(),
+        check(owner->findChild<FrameTimeChartWidget*>("frameTimeChartWidget")->curveSnapshot().value("points").toList().isEmpty(),
               "casual monitoring does not build a performance curve");
         check(settingsPanel && !settingsPanel->isVisible(), "enabling monitoring keeps the overview selected");
         if(auto* page=visual(window.rootObject(),"workspaceOverlayContent")) page->setProperty("currentTab",1);

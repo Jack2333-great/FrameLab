@@ -419,7 +419,7 @@
  <customwidgets>
   <customwidget>
    <class>FrameTimeChartWidget</class>
-   <extends>QGraphicsView</extends>
+   <extends>QWidget</extends>
    <header>ui/FrameTimeChartWidget.h</header>
   </customwidget>
  </customwidgets>

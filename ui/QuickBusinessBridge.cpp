@@ -13,9 +13,6 @@
 #include <QListWidget>
 #include <QProgressBar>
 #include <QSpinBox>
-#include <QLineSeries>
-#include <QChart>
-#include <QValueAxis>
 #include <QFontDatabase>
 #include <QScreen>
 #include <QWindow>
@@ -129,7 +126,7 @@ void QuickBusinessBridge::refresh()
         auto* result = controller->findChild<QWidget*>("benchmarkResultView");
         next.insert("hasResult", result && !result->isHidden());
         next.insert("hardwarePlots",controller->benchmarkHardwarePlots());
-        if (auto* view=static_cast<FrameTimeChartWidget*>(controller->findChild<QChartView*>("frameTimeChartWidget"))) {
+        if (auto* view=controller->findChild<FrameTimeChartWidget*>("frameTimeChartWidget")) {
             const auto original=view->curveSnapshot();
             next.insert("curve",original);
             next.insert("displayedCurve",controller->benchmarkDisplayTrend(original));

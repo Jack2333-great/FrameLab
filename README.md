@@ -2,6 +2,10 @@
 
 Frame Lab 是一个 Windows x64 游戏性能监测与评测工具，使用 C++17、Qt 6 和 QML 开发。它能在游戏运行时显示性能数据，通过快捷键录制测试，随后在本机查看报告。
 
+## 下载
+
+从 [GitHub Releases](https://github.com/Jack2333-great/FrameLab/releases/tag/v0.5.1-preview-public.2)下载 Windows x64 Setup。首次安装按 Windows 提示授权。缺少 Visual C++ 运行库或 RTSS 时，安装程序从各自分发源下载并校验原版安装器。
+
 ## 功能
 
 - 实时监测 FPS、硬件传感器和可用的延迟数据。
@@ -21,7 +25,7 @@ NVIDIA App 和 RTSS 分别由各自的厂商或作者提供。Frame Lab 的实�
 
 ## 从源码构建
 
-1. 准备 Windows x64、支持 C++17 的 Visual Studio x64 C++ 工具链、CMake、Ninja、Qt 6.10.1 MSVC 64 位（含 Qt Charts 和 Qt GUI 私有头文件）、.NET 8 SDK 及 Python 3.12 x64。使用 PowerShell 7，从 VS x64 Developer PowerShell 进入仓库。
+1. 准备 Windows x64、支持 C++17 的 Visual Studio x64 C++ 工具链、CMake、Ninja、Qt 6.10.1 MSVC 64 位（含 Qt GUI 私有头文件）、.NET 10 SDK 及 Python 3.12 x64。使用 PowerShell 7，从 VS x64 Developer PowerShell 进入仓库。
 2. 运行以下命令准备 NVIDIA App 缓存桥的冻结构建环境。构建后的桥自带 Python 运行时。
 
        pwsh -File tools/NvidiaSettingsBridge/PrepareBuild.ps1
@@ -38,7 +42,7 @@ NVIDIA App 和 RTSS 分别由各自的厂商或作者提供。Frame Lab 的实�
 
 ## 分发
 
-本仓库提供可查看的项目源代码。第三方代码适用各自的许可，见[第三方组件说明](docs/RELEASE_NOTICES.md)。Qt Charts 的许可选项包括商业许可和 GPLv3。本仓库的发行附件提供源码快照，安装程序须在完成适用许可核对后发布。 [Qt 6.10 许可文档][qt]
+Windows 安装包使用 LGPL v3 许可的 Qt 动态库。对应源码、许可证、可替换 Qt 运行库的操作及其它组件说明见[第三方组件说明](docs/RELEASE_NOTICES.md)。 [Qt 6.10 许可文档][qt]
 
 [nvidia]: https://www.nvidia.com/en-us/software/nvidia-app/
 [rtss]: https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/

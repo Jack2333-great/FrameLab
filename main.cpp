@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Direct3D11);
 #endif
     QApplication a(argc, argv);
-    a.setApplicationName("QtRealtimePerformanceMonitor");
+    a.setApplicationName("FrameLabStandalone");
     a.setApplicationVersion(BenchmarkFormat::ClientVersion);
 #ifdef Q_OS_WIN
     // 正式包首次通过 Windows UAC 安装固定版本；后续由已授权任务启动。

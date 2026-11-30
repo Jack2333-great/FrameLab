@@ -18,4 +18,11 @@ foreach($file in @('QtRealtimePerformanceMonitor.exe','FrameLabCaptureHost.exe',
     if(-not(Test-Path -LiteralPath (Join-Path $root $file))){throw "Required dependency missing: $file"}
 }
 if(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {$_.Name -match '\.sqlite$|mysql-connection|\.dat$|Test\.exe$'}){throw "Unexpected data or test executable in package."}
+if (Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {
+    $_.Name -match '^(Qt6(Charts|VirtualKeyboard|Quick3D.*)|icuuc|d3dcompiler_47|dxil|dxcompiler)\.dll$|^vc_redist.*\.exe$|^community-service\.json$'
+}) { throw 'Unexpected optional module, system binary or service configuration in package.' }
+foreach ($required in @('qt.conf', 'RELEASE_NOTICES.md', 'licenses/qt/QtSources-6.10.1.md',
+    'licenses/qt/qtbase/LICENSES/LGPL-3.0-only.txt', 'licenses/qt/qtbase/LICENSES/GPL-3.0-only.txt')) {
+    if (!(Test-Path -LiteralPath (Join-Path $root $required) -PathType Leaf)) { throw "Missing $required." }
+}
 Write-Output "PASS package hashes, runtime dependencies and no user database/credentials."

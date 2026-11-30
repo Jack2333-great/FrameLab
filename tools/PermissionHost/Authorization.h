@@ -57,7 +57,7 @@ inline bool isCurrentAccount(const QString& account)
     if (!ConvertSidToStringSidW(sid.data(), &value)) return false;
     const bool matches = QString::fromWCharArray(value) == userSid(); LocalFree(value); return matches;
 }
-inline QString installRoot() { return knownFolder(FOLDERID_ProgramFiles) + "/FrameLab/Authorized"; }
+inline QString installRoot() { return knownFolder(FOLDERID_ProgramFiles) + "/FrameLabStandalone/Authorized"; }
 inline QString userDirectory() { return QString::fromLatin1(QCryptographicHash::hash(userSid().toUtf8(), QCryptographicHash::Sha256).toHex().left(12)); }
 inline QString taskName() { return "Authorized-" + userSid(); }
 inline QByteArray manifestHash(const QString& directory)

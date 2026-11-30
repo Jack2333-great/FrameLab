@@ -1,13 +1,11 @@
 #pragma once
 
-#include <QChartView>
+#include <QWidget>
 #include <QVariantMap>
 #include <deque>
 
 #include "core/FrameData.h"
 
-class QLineSeries;
-class QValueAxis;
 
 /*
  * FrameTimeChartWidget
@@ -21,7 +19,8 @@ class QValueAxis;
  * 4. 使用纵轴显示帧率（FPS）
  */
 
-class FrameTimeChartWidget : public QChartView{
+class FrameTimeChartWidget : public QWidget {
+    Q_OBJECT
 public:
     explicit FrameTimeChartWidget(
         QWidget* parent = nullptr);
@@ -30,10 +29,13 @@ public:
      * 向曲线中加入一帧数据。
      */
     void addFrame(const FrameData& frame, bool updateChart = true);
-    // Quick 直接读业务曲线值，不驱动隐藏的 QChart 场景更新。
+    // Quick 直接读业务曲线值，不驱动隐藏的 Widgets更新。
     QVariantMap curveSnapshot() const;
     // 切换来源/开始新采集时清空，避免不同来源的帧序号连成一条线。
     void clearFrames();
+
+protected:
+    void paintEvent(QPaintEvent* event) override;
 
 private:
     std::deque<FrameData> curveFrames;
@@ -42,7 +44,4 @@ private:
      */
     static constexpr int maxPointCount = 120;
 
-    QLineSeries* frameTimeSeries = nullptr;
-    QValueAxis* frameIndexAxis = nullptr;
-    QValueAxis* frameTimeAxis = nullptr;
 };

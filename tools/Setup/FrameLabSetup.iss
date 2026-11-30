@@ -1,10 +1,10 @@
-#if !Defined(PayloadPath) || !Defined(VcRedistPath) || !Defined(VcRedistVersion) || !Defined(FrameLabVersion)
+﻿#if !Defined(PayloadPath) || !Defined(VcRedistUrl) || !Defined(VcRedistSha256) || !Defined(NoticePath) || !Defined(VcRedistVersion) || !Defined(FrameLabVersion)
   #error Run BuildSetup.ps1 to supply the verified Frame Lab package and Visual C++ runtime.
 #endif
 
 [Setup]
-AppId=FrameLab.SetupPreview
-AppName=Frame Lab
+AppId=FrameLab.SetupStandalone
+AppName=Frame Lab 本地版
 AppVersion={#FrameLabVersion}
 ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
@@ -22,6 +22,7 @@ ArchiveExtraction=full
 Compression=lzma2/normal
 OutputBaseFilename=FrameLab-{#FrameLabVersion}-Setup-x64
 WizardStyle=modern
+InfoBeforeFile={#NoticePath}
 SetupIconFile=..\..\ui\icons\frame-lab-app.ico
 
 [Languages]
@@ -29,13 +30,15 @@ Name: "zh_CN"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [Files]
 Source: "{#PayloadPath}"; DestName: "FrameLabPackage.zip"; Flags: dontcopy
-Source: "{#VcRedistPath}"; DestName: "vc_redist.x64.exe"; Flags: dontcopy
+
 
 [Code]
 const
   RtssDownload = 'https://ftp.nluug.nl/pub/games/PC/guru3d/afterburner/%5BGuru3D%5D-RTSSSetup737Build28314.zip';
   RtssArchiveHash = '9B084A8CB3E53EC1A673894D0B66E22B16C9FD8785636B020B2D422F3F2A820E';
   RtssDownloadPage = 'https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/';
+  VcRedistDownload = '{#VcRedistUrl}';
+  VcRedistHash = '{#VcRedistSha256}';
   VcRuntimeRegistryKey = 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64';
 
 function RtssInstalled: Boolean;
@@ -77,7 +80,13 @@ begin
     Log('Visual C++ x64 runtime: existing installation.');
     Exit;
   end;
-  ExtractTemporaryFile('vc_redist.x64.exe');
+  try
+    WizardForm.StatusLabel.Caption := '正在从 Microsoft 下载并校验 Visual C++ 运行库…';
+    DownloadTemporaryFile(VcRedistDownload, 'vc_redist.x64.exe', VcRedistHash, nil);
+  except
+    Result := '无法下载或校验 Visual C++ x64 运行库。' + #13#10 + GetExceptionMessage;
+    Exit;
+  end;
   if not ShellExec('runas', ExpandConstant('{tmp}\vc_redist.x64.exe'), '/install /passive /norestart',
       ExpandConstant('{tmp}'), SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode) then begin
     Result := '无法启动微软 Visual C++ x64 运行库安装程序。' + #13#10 + SysErrorMessage(ExitCode);

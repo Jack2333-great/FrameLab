@@ -1,6 +1,6 @@
 # Frame Lab 首次授权
 
-直接双击完整发布包中的 QtRealtimePerformanceMonitor.exe。第一次使用，Windows 会显示管理员授权窗口，选择“是”后程序自动安装到 Program Files\FrameLab\Authorized，并创建桌面和开始菜单入口。以后双击“Frame Lab”即可直接启动，不需要右键选择“以管理员身份运行”。
+直接双击完整发布包中的 QtRealtimePerformanceMonitor.exe。第一次使用，Windows 会显示管理员授权窗口，选择“是”后程序自动安装到 Program Files\FrameLabStandalone\Authorized，并创建桌面和开始菜单入口。以后双击“Frame Lab 本地版”即可直接启动，不需要右键选择“以管理员身份运行”。
 
 授权仅适用于当前已加入管理员组的 Windows 账户。使用其他管理员账户为标准账户输入密码，不会为该标准账户建立长期提权入口。取消授权后仍可使用普通权限界面，部分采集与硬件读数可能不可用；下次启动可重新同意。
 

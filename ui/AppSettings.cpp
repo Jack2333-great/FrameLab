@@ -61,7 +61,7 @@ bool AppSettings::autoStart() const {
     if (isolated) return false;
 #ifdef Q_OS_WIN
     QSettings startup(runKey,QSettings::NativeFormat);
-    return startup.contains("FrameLab");
+    return startup.contains("FrameLabStandalone");
 #else
     return false;
 #endif
@@ -83,8 +83,8 @@ void AppSettings::setAutoStart(bool value) {
     if(!autoStartAvailable()) { emit message(QStringLiteral("开机自启动仅在正式安装版可用。")); emit changed(); return; }
 #ifdef Q_OS_WIN
     QSettings startup(runKey,QSettings::NativeFormat);
-    if(value) startup.setValue("FrameLab",'"'+QDir::toNativeSeparators(QCoreApplication::applicationDirPath()+"/FrameLabPermissionHost.exe")+"\" --launch");
-    else startup.remove("FrameLab");
+    if(value) startup.setValue("FrameLabStandalone",'"'+QDir::toNativeSeparators(QCoreApplication::applicationDirPath()+"/FrameLabPermissionHost.exe")+"\" --launch");
+    else startup.remove("FrameLabStandalone");
     startup.sync();
     if(startup.status()!=QSettings::NoError || autoStart()!=value) emit message(QStringLiteral("无法更新开机自启，请检查 Windows 启动应用权限。"));
     emit changed();

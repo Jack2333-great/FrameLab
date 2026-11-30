@@ -22,9 +22,6 @@
 #include "core/benchmarkanalyzer.h"
 #include <functional>
 #include <algorithm>
-#include <QChart>
-#include <QLineSeries>
-#include <QValueAxis>
 #include <QDialog>
 #include <QTableWidget>
 #include <QJsonObject>
@@ -801,11 +798,13 @@ int main(int argc, char** argv)
     check(waitFor([&] { return value->text() != "—"; }), "simulation resumes after real source");
     FrameTimeChartWidget chart;
     chart.addFrame({0, 140});
-    auto* axis = qobject_cast<QValueAxis*>(chart.chart()->axes(Qt::Vertical).front());
-    check(axis->titleText().contains("FPS") && std::abs(qobject_cast<QLineSeries*>(chart.chart()->series().front())->at(0).y()-1000.0/140)<1e-9, "long frame shown as FPS without changing source");
+    const auto data = chart.curveSnapshot();
+    const auto sample = data.value("points").toList().value(0).toMap();
+    check(data.value("unit").toString() == "FPS" && std::abs(sample.value("y").toDouble()-1000.0/140)<1e-9,
+          "long frame shown as FPS without changing source");
     chart.clearFrames();
-    check(qobject_cast<QLineSeries*>(chart.chart()->series().front())->count() == 0
-          && axis->max() == 60, "chart reset clears data and range");
+    check(chart.curveSnapshot().value("points").toList().isEmpty()
+          && chart.curveSnapshot().value("upper").toDouble() == 60, "chart reset clears data and range");
     if (argc > 1) {
         mode->setCurrentIndex(1);
         process->setText("hold");

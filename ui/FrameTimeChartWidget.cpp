@@ -1,154 +1,93 @@
-
 #include "FrameTimeChartWidget.h"
 #include "core/FrameValidation.h"
 
-#include <cmath>
-#include <algorithm>
-
-#include <QChart>
-#include <QLineSeries>
 #include <QPainter>
-#include <QValueAxis>
+#include <QPainterPath>
+#include <algorithm>
+#include <cmath>
 
-FrameTimeChartWidget::FrameTimeChartWidget(
-    QWidget* parent):QChartView(parent)
-    ,frameTimeSeries(new QLineSeries)
-    , frameIndexAxis(new QValueAxis)
-    , frameTimeAxis(new QValueAxis)
+FrameTimeChartWidget::FrameTimeChartWidget(QWidget* parent) : QWidget(parent)
 {
-
-    /*
-     * QChart 负责组织曲线、坐标轴和标题。
-     */
-
-    QChart* frameTimeChart = new QChart;
-
-    // 面板本身已有标题，曲线不再重复占一行，给真实数据更多空间。
-    frameTimeChart->setTitle(QString());
-    frameTimeChart->legend()->hide();
-    frameTimeChart->addSeries(frameTimeSeries);
-
-    /*
-     * 横轴显示帧序号。
-     */
-    frameIndexAxis->setTitleText("帧序号");
-    frameIndexAxis->setLabelFormat("%.0f");
-    frameIndexAxis->setRange(0.0, 120.0);
-
-    /*
-     * 纵轴显示由帧时间换算的帧率。
-     *
-     * 初始使用 0 到 60 FPS 的范围，
-     * 后续根据当前可见数据自动扩展。
-     */
-
-    // 保留控件与成员名称；显示值换算为FPS，原始帧时间仍由记录器保存。
-    frameTimeAxis->setTitleText("帧率（FPS）");
-    frameTimeAxis->setLabelFormat("%.1f");
-    frameTimeAxis->setRange(0.0, 60.0);
-
-    frameTimeChart->addAxis(
-        frameIndexAxis,
-        Qt::AlignBottom);
-
-    frameTimeChart->addAxis(
-        frameTimeAxis,
-        Qt::AlignLeft);
-
-    frameTimeSeries->attachAxis(frameIndexAxis);
-    frameTimeSeries->attachAxis(frameTimeAxis);
-
-    /*
-     * 让折线边缘显示得更平滑。
-     */
-    setRenderHint(QPainter::Antialiasing);
-
-    setChart(frameTimeChart);
-    // 与浅色内容面统一；关闭动画，避免高频采集产生动画排队。
-    frameTimeChart->setAnimationOptions(QChart::NoAnimation);
-    frameTimeChart->setBackgroundBrush(QColor("#ffffff"));
-    frameTimeChart->setTitleBrush(QColor("#493471"));
-    frameTimeChart->setMargins(QMargins(4, 4, 4, 4));
-    setBackgroundBrush(QColor("#ffffff"));
-    setFrameShape(QFrame::NoFrame);
-    frameTimeSeries->setPen(QPen(QColor("#8761d6"), 1.2));
-    for (auto* axis : {frameIndexAxis, frameTimeAxis}) {
-        axis->setLabelsColor(QColor("#817895"));
-        axis->setTitleBrush(QColor("#817895"));
-        axis->setGridLinePen(QPen(QColor("#eee9f6")));
-        axis->setLinePen(QPen(QColor("#d9cee9")));
-    }
+    setMinimumHeight(160);
 }
 
 void FrameTimeChartWidget::clearFrames()
 {
-    frameTimeSeries->clear();
     curveFrames.clear();
-    frameIndexAxis->setRange(0, 120);
-    frameTimeAxis->setRange(0, 60);
+    update();
 }
 
-void FrameTimeChartWidget::addFrame(
-    const FrameData& frame, bool updateChart)
+void FrameTimeChartWidget::addFrame(const FrameData& frame, bool updateChart)
 {
-    /*
-     * 无效数据不应该进入曲线。
-     */
-    if (!std::isfinite(frame.frameIndex)
-        || !FrameValidation::usableTime(frame.frameTimeMs)) {
+    if (!std::isfinite(frame.frameIndex) || !FrameValidation::usableTime(frame.frameTimeMs))
         return;
-    }
 
     curveFrames.push_back(frame);
-    if(curveFrames.size()>maxPointCount)curveFrames.pop_front();
-    if(!updateChart)return;
-    frameTimeSeries->append(
-        frame.frameIndex,
-        1000.0 / frame.frameTimeMs);
-    /*
-     * 曲线超过 120 个点时，
-     * 删除最早的点，只显示最近的数据。
-     */
-    const qsizetype excessPointCount =
-        frameTimeSeries->count() - maxPointCount;
+    if (curveFrames.size() > maxPointCount)
+        curveFrames.pop_front();
+    if (updateChart)
+        update();
+}
 
-    if (excessPointCount > 0) {
-        frameTimeSeries->removePoints(
-            0,
-            excessPointCount);
+void FrameTimeChartWidget::paintEvent(QPaintEvent*)
+{
+    // Widgets 和 Quick 共用同一份滚动快照。隐藏控制器无需每帧重绘。
+    const auto curve = curveSnapshot();
+    const QRectF plot = QRectF(rect()).adjusted(53, 26, -18, -43);
+    QPainter painter(this);
+    painter.fillRect(rect(), QColor("#ffffff"));
+    if (plot.isEmpty()) return;
+
+    painter.setRenderHint(QPainter::Antialiasing);
+    const double minimum = curve.value("left").toDouble();
+    const double maximum = curve.value("right").toDouble();
+    const double upper = curve.value("upper").toDouble();
+    const double range = maximum - minimum;
+    const bool timed = curve.value("xUnit").toString() == QStringLiteral("秒");
+    const int xTicks = timed || range >= 4 ? 5 : std::max(2, static_cast<int>(range + 1));
+    const QColor grid("#eee9f6"), label("#817895");
+
+    for (int i = 0; i < 5; ++i) {
+        const double fraction = i / 4.0;
+        const double y = plot.bottom() - plot.height() * fraction;
+        painter.setPen(grid);
+        painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y));
+        painter.setPen(label);
+        painter.drawText(QRectF(0, y - 9, plot.left() - 6, 18), Qt::AlignRight | Qt::AlignVCenter,
+                         QString::number(upper * fraction, 'f', 1));
     }
-
-    // 保留 60 FPS 基线，同时只根据当前可见点调整真实采集的纵轴。
-    double upper = 60.0;
-    for (const auto& point : frameTimeSeries->points()) {
-        upper = std::max(upper, point.y() * 1.15);
+    for (int i = 0; i < xTicks; ++i) {
+        const double fraction = double(i) / (xTicks - 1);
+        const double x = plot.left() + plot.width() * fraction;
+        painter.setPen(grid);
+        painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()));
+        painter.setPen(label);
+        const int digits = timed ? (range < .01 ? 3 : 2) : 0;
+        painter.drawText(QRectF(x - 20, plot.bottom() + 5, 40, 16), Qt::AlignCenter,
+                         QString::number(minimum + range * fraction, 'f', digits));
     }
-    frameTimeAxis->setRange(0, upper);
+    painter.setPen(label);
+    painter.drawText(QRectF(plot.left(), 2, 55, 18), Qt::AlignVCenter, QStringLiteral("FPS"));
+    painter.drawText(QRectF(plot.left(), plot.bottom() + 23, plot.width(), 16), Qt::AlignCenter,
+                     curve.value("xUnit").toString());
 
-    /*
-     * 根据当前保留的第一个点和最后一个点
-     * 更新横轴显示范围。
-     */
-    const double firstFrameIndex =
-        frameTimeSeries->at(0).x();
-
-    const double lastFrameIndex =
-        frameTimeSeries->at(
-            frameTimeSeries->count()-1).x();
-    // 数据不足五帧时减少刻度，避免整数标签重复显示 0、1、1、2、2。
-    frameIndexAxis->setTickCount(static_cast<int>(std::clamp(lastFrameIndex - firstFrameIndex + 1.0, 2.0, 5.0)));
-
-    if(firstFrameIndex == lastFrameIndex){
-        frameIndexAxis->setRange(
-            firstFrameIndex,
-            firstFrameIndex + 1.0);
+    const auto points = curve.value("points").toList();
+    QPainterPath line;
+    for (const auto& sample : points) {
+        const auto value = sample.toMap();
+        const QPointF point(plot.left() + plot.width() * (value.value("x").toDouble() - minimum) / range,
+                            plot.bottom() - plot.height() * value.value("y").toDouble() / upper);
+        if (line.elementCount() == 0)
+            line.moveTo(point);
+        else
+            line.lineTo(point);
     }
-    else {
-        frameIndexAxis->setRange(
-            firstFrameIndex,
-            lastFrameIndex);
-    }
-
+    painter.setClipRect(plot.adjusted(-1, -1, 1, 1));
+    painter.setPen(QPen(QColor("#8761d6"), 1.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    if (points.size() == 1)
+        painter.drawPoint(line.currentPosition());
+    else
+        painter.drawPath(line);
 }
 
 QVariantMap FrameTimeChartWidget::curveSnapshot() const

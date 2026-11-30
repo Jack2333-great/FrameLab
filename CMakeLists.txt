@@ -19,7 +19,7 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "Ninja")
 endif()
 
 # Windows 的主题底面使用私有 D3D/DXGI 接口，必须与已经验证的 Qt 补丁版一致。
-find_package(Qt6 6.10.1 EXACT REQUIRED COMPONENTS Core Widgets Charts Sql Network Quick QuickWidgets)
+find_package(Qt6 6.10.1 EXACT REQUIRED COMPONENTS Core Widgets Sql Network Quick QuickWidgets)
 if(WIN32)
     find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
 endif()
@@ -369,7 +369,6 @@ target_link_libraries(QtRealtimePerformanceMonitor
     PRIVATE
         Qt::Core
         Qt::Widgets
-        Qt::Charts
         Qt::Sql
         Qt::Network
         Qt::Quick
@@ -485,7 +484,7 @@ if(BUILD_TESTING)
     target_sources(BenchmarkHistoryDialogTest PRIVATE ${dashboard_simulation_sources})
     target_compile_definitions(BenchmarkHistoryDialogTest PRIVATE FRAME_LAB_DEVELOPMENT_SIMULATION=1)
     target_include_directories(BenchmarkHistoryDialogTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(BenchmarkHistoryDialogTest PRIVATE Qt::Widgets Qt::Charts Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
+    target_link_libraries(BenchmarkHistoryDialogTest PRIVATE Qt::Widgets Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
     target_compile_features(BenchmarkHistoryDialogTest PRIVATE cxx_std_17)
     qt_add_resources(BenchmarkHistoryDialogTest history_dialog_resources PREFIX "/" FILES ui/dashboard.qss ui/icons/check.svg ui/icons/chevron-down.svg
         ui/icons/frame-lab-app-16.png ui/icons/frame-lab-app-32.png ui/icons/frame-lab-app-48.png ui/icons/frame-lab-app-256.png)
@@ -503,7 +502,7 @@ if(BUILD_TESTING)
     target_sources(MainWindowDashboardTest PRIVATE ${dashboard_simulation_sources})
     target_compile_definitions(MainWindowDashboardTest PRIVATE FRAME_LAB_DEVELOPMENT_SIMULATION=1 FRAME_LAB_RESIZE_EXPERIMENT=1)
     target_include_directories(MainWindowDashboardTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(MainWindowDashboardTest PRIVATE Qt::Widgets Qt::Charts Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
+    target_link_libraries(MainWindowDashboardTest PRIVATE Qt::Widgets Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
     if(WIN32)
         target_link_libraries(MainWindowDashboardTest PRIVATE Crypt32)
     endif()
@@ -523,7 +522,7 @@ if(BUILD_TESTING)
     target_sources(QuickWorkspaceWindowTest PRIVATE ${dashboard_simulation_sources})
     target_compile_definitions(QuickWorkspaceWindowTest PRIVATE FRAME_LAB_DEVELOPMENT_SIMULATION=1 FRAME_LAB_SWAPCHAIN_FLOOR_TEST_PROBE=1)
     target_include_directories(QuickWorkspaceWindowTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(QuickWorkspaceWindowTest PRIVATE Qt::Widgets Qt::Charts Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
+    target_link_libraries(QuickWorkspaceWindowTest PRIVATE Qt::Widgets Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
     if(WIN32)
         target_link_libraries(QuickWorkspaceWindowTest PRIVATE Crypt32)
     endif()
@@ -541,7 +540,7 @@ if(BUILD_TESTING)
     # 与开发 GUI 测试分开编译，不定义模拟宏，验证发布界面的真实来源边界。
     add_executable(ProductionCaptureModeTest tests/ProductionCaptureModeTest.cpp ${dashboard_sources})
     target_include_directories(ProductionCaptureModeTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(ProductionCaptureModeTest PRIVATE Qt::Widgets Qt::Charts Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
+    target_link_libraries(ProductionCaptureModeTest PRIVATE Qt::Widgets Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
     target_compile_features(ProductionCaptureModeTest PRIVATE cxx_std_17)
     qt_add_resources(ProductionCaptureModeTest production_capture_resources PREFIX "/" FILES ui/dashboard.qss ui/icons/check.svg ui/icons/chevron-down.svg
         ui/icons/frame-lab-app-16.png ui/icons/frame-lab-app-32.png ui/icons/frame-lab-app-48.png ui/icons/frame-lab-app-256.png)
@@ -559,7 +558,7 @@ if(BUILD_TESTING)
     target_sources(MainWindowMySqlTest PRIVATE ${dashboard_simulation_sources})
     target_compile_definitions(MainWindowMySqlTest PRIVATE FRAME_LAB_DEVELOPMENT_SIMULATION=1)
     target_include_directories(MainWindowMySqlTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-    target_link_libraries(MainWindowMySqlTest PRIVATE Qt::Widgets Qt::Charts Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
+    target_link_libraries(MainWindowMySqlTest PRIVATE Qt::Widgets Qt::Sql Qt::Network Qt::Quick Qt::QuickWidgets)
     target_compile_features(MainWindowMySqlTest PRIVATE cxx_std_17)
     qt_add_resources(MainWindowMySqlTest mysql_gui_resources PREFIX "/" FILES ui/dashboard.qss ui/icons/check.svg ui/icons/chevron-down.svg
         ui/icons/frame-lab-app-16.png ui/icons/frame-lab-app-32.png ui/icons/frame-lab-app-48.png ui/icons/frame-lab-app-256.png)
@@ -745,7 +744,6 @@ if(BUILD_TESTING)
     target_link_libraries(FrameTimeChartWidgetTest
         PRIVATE
             Qt::Widgets
-            Qt::Charts
     )
 
     add_executable(BenchmarkRecorderTest

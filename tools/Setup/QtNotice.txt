@@ -1,0 +1,7 @@
+﻿第三方组件说明
+
+本程序使用动态链接的 Qt 6.10.1。Qt 运行库按 GNU LGPL v3 提供。安装目录的 licenses\qt 包含随附模块的许可文本及对应源码索引。GitHub Releases 的对应版本提供完整组件源码下载。
+
+用户可替换兼容的 Qt 库，并按 LGPL 调试其修改。替换和启动指引见安装目录的 RELEASE_NOTICES.md。
+
+Microsoft Visual C++ x64 运行库及 RTSS 由各自原版安装器提供。缺少时从发行方提供的 HTTPS 地址下载并校验。NVIDIA App 单独安装，其本地缓存为画质识别的可选来源。

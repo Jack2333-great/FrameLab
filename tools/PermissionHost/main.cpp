@@ -33,14 +33,14 @@ struct Scheduler {
                 IID_PPV_ARGS(&service)), "连接 Windows 计划任务")
             || !require(service->Connect(_variant_t(), _variant_t(), _variant_t(), _variant_t()), "连接计划任务服务")
             || !require(service->GetFolder(_bstr_t(L"\\"), &root), "读取计划任务根目录")) return false;
-        const HRESULT found = service->GetFolder(_bstr_t(L"\\FrameLab"), &folder);
+        const HRESULT found = service->GetFolder(_bstr_t(L"\\FrameLabStandalone"), &folder);
         if (SUCCEEDED(found)) {
             if (!create) return true;
             return require(folder->SetSecurityDescriptor(_bstr_t(L"O:BAG:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FRFX;;;BU)"),
                 TASK_DONT_ADD_PRINCIPAL_ACE), "保护 FrameLab 任务目录");
         }
         if (!create) return false;
-        return require(root->CreateFolder(_bstr_t(L"FrameLab"),
+        return require(root->CreateFolder(_bstr_t(L"FrameLabStandalone"),
             _variant_t(L"O:BAG:BAD:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FRFX;;;BU)"), &folder), "创建 FrameLab 任务目录");
     }
     ComPtr<IRegisteredTask> task()
@@ -272,7 +272,7 @@ int main(int argc, char** argv)
         Scheduler scheduler; scheduler.connect(); const auto task = scheduler.task();
         const QString directory = taskDirectory(task.Get(), hash);
         const auto json = QJsonDocument(QJsonObject{{"elevated", elevated()}, {"authorized", !directory.isEmpty()},
-            {"directory", directory}, {"sid", userSid()}, {"task", "\\FrameLab\\" + taskName()}}).toJson(QJsonDocument::Compact);
+            {"directory", directory}, {"sid", userSid()}, {"task", "\\FrameLabStandalone\\" + taskName()}}).toJson(QJsonDocument::Compact);
         fwrite(json.constData(), 1, json.size(), stdout); result = 0;
     } else if (args.size() == 2 && args[1] == "--launch") {
         Scheduler scheduler;
@@ -286,22 +286,22 @@ int main(int argc, char** argv)
             QString installed;
             if (deploy(source, installed) && scheduler.connect(true) && registerTask(scheduler, installed)) {
                 const QString host = installed + '/' + hostExecutable;
-                const QString programs = knownFolder(FOLDERID_Programs) + "/FrameLab";
+                const QString programs = knownFolder(FOLDERID_Programs) + "/FrameLabStandalone";
                 QDir().mkpath(programs);
-                shortcut(knownFolder(FOLDERID_Desktop) + "/Frame Lab.lnk", host, "--launch");
-                shortcut(programs + "/Frame Lab.lnk", host, "--launch");
+                shortcut(knownFolder(FOLDERID_Desktop) + "/Frame Lab 本地版.lnk", host, "--launch");
+                shortcut(programs + "/Frame Lab 本地版.lnk", host, "--launch");
                 shortcut(programs + "/移除长期授权.lnk", host, "--remove");
                 QSettings startup("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",QSettings::NativeFormat);
-                if(startup.contains("FrameLab")) { startup.setValue("FrameLab",'"'+QDir::toNativeSeparators(host)+"\" --launch"); startup.sync(); }
+                if(startup.contains("FrameLabStandalone")) { startup.setValue("FrameLabStandalone",'"'+QDir::toNativeSeparators(host)+"\" --launch"); startup.sync(); }
                 result = runTask(scheduler, hash) ? 0 : 11;
             } else result = 11;
         } else if (args[1] == "--uninstall") {
             if (scheduler.connect() && require(scheduler.folder->DeleteTask(wide(taskName()), 0), "移除长期授权")) {
                 QSettings startup("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",QSettings::NativeFormat);
-                startup.remove("FrameLab"); startup.sync();
-                QFile::remove(knownFolder(FOLDERID_Desktop) + "/Frame Lab.lnk");
-                const QString programs = knownFolder(FOLDERID_Programs) + "/FrameLab";
-                QFile::remove(programs + "/Frame Lab.lnk"); QFile::remove(programs + "/移除长期授权.lnk");
+                startup.remove("FrameLabStandalone"); startup.sync();
+                QFile::remove(knownFolder(FOLDERID_Desktop) + "/Frame Lab 本地版.lnk");
+                const QString programs = knownFolder(FOLDERID_Programs) + "/FrameLabStandalone";
+                QFile::remove(programs + "/Frame Lab 本地版.lnk"); QFile::remove(programs + "/移除长期授权.lnk");
                 result = 0;
             } else result = 11;
         }

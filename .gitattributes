@@ -1,3 +1,4 @@
 * text=auto
 *.cmd text eol=crlf
 *.patch text eol=lf whitespace=-blank-at-eol
+docs/vendor-notices/* -text -whitespace
