@@ -1,0 +1,658 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "rules": [
+    {
+      "id": "cs2",
+      "game": "Counter-Strike 2",
+      "executables": [
+        "cs2.exe"
+      ],
+      "priority": 100,
+      "parser": {
+        "format": "keyvalues",
+        "root": "video.cfg"
+      },
+      "locations": [
+        {
+          "root": "steamUser",
+          "path": "730/local/cfg/cs2_video.txt"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "choice",
+          "label": "显示模式",
+          "cases": [
+            {
+              "when": {
+                "key": "setting.fullscreen",
+                "equals": "1"
+              },
+              "value": "全屏（已保存）"
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "key": "setting.fullscreen",
+                    "equals": "0"
+                  },
+                  {
+                    "key": "setting.nowindowborder",
+                    "equals": "0"
+                  }
+                ]
+              },
+              "value": "窗口（已保存）"
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "key": "setting.fullscreen",
+                    "equals": "0"
+                  },
+                  {
+                    "key": "setting.nowindowborder",
+                    "equals": "1"
+                  }
+                ]
+              },
+              "value": "全屏窗口化（已保存）"
+            }
+          ]
+        },
+        {
+          "kind": "resolution",
+          "x": "setting.defaultres",
+          "y": "setting.defaultresheight",
+          "label": "文件中的尺寸"
+        },
+        {
+          "kind": "resolution",
+          "x": "setting.defaultres",
+          "y": "setting.defaultresheight",
+          "field": "resolution",
+          "when": {
+            "any": [
+              {
+                "key": "setting.fullscreen",
+                "equals": "1"
+              },
+              {
+                "all": [
+                  {
+                    "key": "setting.fullscreen",
+                    "equals": "0"
+                  },
+                  {
+                    "key": "setting.nowindowborder",
+                    "equals": "0"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "enum",
+          "key": "setting.mat_vsync",
+          "label": "垂直同步",
+          "values": {
+            "0": "关闭",
+            "1": "开启"
+          }
+        },
+        {
+          "kind": "enum",
+          "key": "setting.msaa_samples",
+          "label": "MSAA",
+          "values": {
+            "0": "关闭",
+            "1": "关闭",
+            "2": "2×",
+            "4": "4×",
+            "8": "8×"
+          }
+        },
+        {
+          "kind": "enum",
+          "key": "setting.r_csgo_cmaa_enable",
+          "label": "CMAA",
+          "values": {
+            "0": "关闭",
+            "1": "开启"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.shaderquality",
+          "label": "着色器",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "1": "高"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.r_texturefilteringquality",
+          "label": "纹理过滤",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "4": "各向异性 8×"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.videocfg_shadow_quality",
+          "label": "阴影",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "1": "中"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.videocfg_dynamic_shadows",
+          "label": "动态阴影",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "1": "全部"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.videocfg_texture_detail",
+          "label": "纹理",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "1": "中"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.videocfg_particle_detail",
+          "label": "粒子",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "1": "中"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.videocfg_ao_detail",
+          "label": "环境光遮蔽",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "2": "中"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.videocfg_hdr_detail",
+          "label": "HDR",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "-1": "品质"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.videocfg_fsr_detail",
+          "label": "FSR",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "0": "关闭（最高品质）"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "setting.r_low_latency",
+          "label": "低延迟",
+          "min": -1,
+          "max": 16,
+          "values": {
+            "1": "Reflex 开启"
+          }
+        }
+      ],
+      "notes": [
+        "全屏窗口化时文件尺寸可能是旧窗口尺寸，不自动当作本次分辨率",
+        "总预设、光追和超分档位不自动推断；未实测枚举显示配置值"
+      ]
+    },
+    {
+      "id": "apex",
+      "game": "Apex Legends",
+      "executables": [
+        "r5apex.exe",
+        "r5apex_dx12.exe"
+      ],
+      "priority": 100,
+      "parser": {
+        "format": "keyvalues",
+        "root": "VideoConfig"
+      },
+      "locations": [
+        {
+          "root": "home",
+          "path": "Saved Games/Respawn/Apex/local/videoconfig.txt"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "resolution",
+          "x": "setting.defaultres",
+          "y": "setting.defaultresheight",
+          "field": "resolution"
+        }
+      ],
+      "notes": [
+        "Apex独立画质开关不合成为总预设"
+      ]
+    },
+    {
+      "id": "slay-the-spire-2",
+      "game": "Slay the Spire 2",
+      "executables": [
+        "slaythespire2.exe"
+      ],
+      "priority": 100,
+      "parser": {
+        "format": "json"
+      },
+      "locations": [
+        {
+          "root": "roaming",
+          "path": "SlayTheSpire2/steam/{user}/settings.save"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "resolution",
+          "x": "window_size/X",
+          "y": "window_size/Y",
+          "field": "resolution",
+          "when": {
+            "key": "fullscreen",
+            "equals": false
+          }
+        },
+        {
+          "kind": "choice",
+          "label": "全屏模式",
+          "cases": [
+            {
+              "when": {
+                "key": "fullscreen",
+                "equals": true
+              },
+              "value": "开启"
+            },
+            {
+              "when": {
+                "key": "fullscreen",
+                "equals": false
+              },
+              "value": "关闭"
+            }
+          ]
+        },
+        {
+          "kind": "enum",
+          "key": "aspect_ratio",
+          "label": "画面宽高比",
+          "values": {
+            "sixteen_by_nine": "16:9"
+          }
+        },
+        {
+          "kind": "enum",
+          "key": "vsync",
+          "label": "垂直同步",
+          "values": {
+            "adaptive": "自适应"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "fps_limit",
+          "label": "帧数上限（FPS）",
+          "min": 1,
+          "max": 1000,
+          "values": {
+            "500": "500 FPS"
+          }
+        },
+        {
+          "kind": "enum",
+          "key": "msaa",
+          "label": "MSAA",
+          "values": {
+            "8": "8×"
+          }
+        },
+        {
+          "kind": "choice",
+          "label": "后台限制帧数",
+          "cases": [
+            {
+              "when": {
+                "key": "limit_fps_in_background",
+                "equals": true
+              },
+              "value": "开启"
+            },
+            {
+              "when": {
+                "key": "limit_fps_in_background",
+                "equals": false
+              },
+              "value": "关闭"
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "label": "窗口缩放",
+          "cases": [
+            {
+              "when": {
+                "key": "resize_windows",
+                "equals": true
+              },
+              "value": "开启"
+            },
+            {
+              "when": {
+                "key": "resize_windows",
+                "equals": false
+              },
+              "value": "关闭"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "只有明确窗口模式才采用window_size；全屏输出尺寸及未提供的画质字段保持未知",
+        "逐项设置来自已保存文件；全屏模式不区分独占与窗口化全屏，窗口尺寸不作为全屏输出分辨率。MSAA、同步和比例只映射已实测值。"
+      ]
+    },
+    {
+      "id": "unreal",
+      "executables": [
+        "*"
+      ],
+      "priority": 0,
+      "names": [
+        {
+          "executable": "fsd-win64-*",
+          "name": "Deep Rock Galactic"
+        },
+        {
+          "executable": "project_plague-*",
+          "name": "WUCHANG: Fallen Feathers"
+        }
+      ],
+      "parser": {
+        "format": "ini",
+        "sections": {
+          "settings": {
+            "suffix": "GameUserSettings"
+          },
+          "scalability": {
+            "exact": "ScalabilityGroups"
+          }
+        }
+      },
+      "locations": [
+        {
+          "root": "unrealProject",
+          "path": "Saved/Config/Windows/GameUserSettings.ini"
+        },
+        {
+          "root": "unrealProject",
+          "path": "Saved/Config/WindowsNoEditor/GameUserSettings.ini"
+        },
+        {
+          "root": "localAppData",
+          "path": "{project}/Saved/Config/Windows/GameUserSettings.ini"
+        },
+        {
+          "root": "localAppData",
+          "path": "{project}/Saved/Config/WindowsNoEditor/GameUserSettings.ini"
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "resolution",
+          "x": "settings/ResolutionSizeX",
+          "y": "settings/ResolutionSizeY",
+          "field": "resolution"
+        },
+        {
+          "kind": "uniform",
+          "keys": [
+            "scalability/sg.ViewDistanceQuality",
+            "scalability/sg.AntiAliasingQuality",
+            "scalability/sg.ShadowQuality",
+            "scalability/sg.PostProcessQuality",
+            "scalability/sg.TextureQuality",
+            "scalability/sg.EffectsQuality",
+            "scalability/sg.FoliageQuality",
+            "scalability/sg.ShadingQuality",
+            "scalability/sg.ReflectionQuality"
+          ],
+          "minimumCount": 4,
+          "field": "preset",
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          },
+          "mixed": "UE Custom"
+        },
+        {
+          "kind": "enum",
+          "key": "settings/bRayTracingEnabled",
+          "field": "rayTracing",
+          "lowercase": true,
+          "values": {
+            "true": "true",
+            "false": "false"
+          }
+        },
+        {
+          "kind": "enum",
+          "key": "settings/UpscalingMethod",
+          "field": "upscaling",
+          "values": {
+            "DLSS": "DLSS",
+            "FSR": "FSR",
+            "FSR2": "FSR2",
+            "XeSS": "XeSS",
+            "Off": "Off"
+          }
+        },
+        {
+          "kind": "enum",
+          "key": "settings/UpscalingQualityMode",
+          "field": "quality",
+          "values": {
+            "Quality": "Quality",
+            "Balanced": "Balanced",
+            "Performance": "Performance",
+            "UltraPerformance": "UltraPerformance",
+            "Native": "Native"
+          },
+          "when": {
+            "any": [
+              {
+                "key": "settings/UpscalingMethod",
+                "equals": "DLSS"
+              },
+              {
+                "key": "settings/UpscalingMethod",
+                "equals": "FSR"
+              },
+              {
+                "key": "settings/UpscalingMethod",
+                "equals": "FSR2"
+              },
+              {
+                "key": "settings/UpscalingMethod",
+                "equals": "XeSS"
+              },
+              {
+                "key": "settings/UpscalingMethod",
+                "equals": "Off"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.ViewDistanceQuality",
+          "label": "UE 视距",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.AntiAliasingQuality",
+          "label": "UE 抗锯齿",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.ShadowQuality",
+          "label": "UE 阴影",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.PostProcessQuality",
+          "label": "UE 后期处理",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.TextureQuality",
+          "label": "UE 纹理",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.EffectsQuality",
+          "label": "UE 特效",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.FoliageQuality",
+          "label": "UE 植被",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.ShadingQuality",
+          "label": "UE 着色",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        },
+        {
+          "kind": "integer",
+          "key": "scalability/sg.ReflectionQuality",
+          "label": "UE 反射",
+          "min": 0,
+          "max": 65536,
+          "values": {
+            "0": "UE Low",
+            "1": "UE Medium",
+            "2": "UE High",
+            "3": "UE Epic",
+            "4": "UE Cinematic"
+          }
+        }
+      ],
+      "notes": [
+        "UE质量等级不等同于游戏自定义预设；自定义数字枚举不推测",
+        "帧生成设置不解释为Displayed FPS"
+      ]
+    }
+  ]
+}

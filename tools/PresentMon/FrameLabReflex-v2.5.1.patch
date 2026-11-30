@@ -1,0 +1,150 @@
+diff --git a/PresentData/PresentMonTraceConsumer.cpp b/PresentData/PresentMonTraceConsumer.cpp
+index a48db04..9cc1bee 100644
+--- a/PresentData/PresentMonTraceConsumer.cpp
++++ b/PresentData/PresentMonTraceConsumer.cpp
+@@ -3198,10 +3198,11 @@ void PMTraceConsumer::HandlePclEvent(EVENT_RECORD* pEventRecord)
+                 eventName.value() == L"ReflexStatsInit") {
+                 pmlog_info("Received init event: " + pmon::util::str::ToNarrow(*eventName));
+             }
+-            else if (eventName.value() == L"PCLStatsEvent" || 
++            else if (eventName.value() == L"PCLStatsEvent" || eventName.value() == L"PCLStatsEventV2" ||
+                      eventName.value() == L"ReflexStatsEvent") {
+                 auto marker = (Nvidia_PCL::PCLMarker)mTraceLoggingDecoder.GetNumericPropertyValue<uint32_t>(L"Marker");
+-                auto frameId = (uint32_t)mTraceLoggingDecoder.GetNumericPropertyValue<uint64_t>(L"FrameID");
++                auto fullFrameId = mTraceLoggingDecoder.GetNumericPropertyValue<uint64_t>(L"FrameID");
++                auto frameId = (uint32_t)fullFrameId;
+                 switch (marker) {
+                 case Nvidia_PCL::PCLMarker::SimulationStart: {
+                     auto processId = pEventRecord->EventHeader.ProcessId;
+@@ -3270,6 +3271,11 @@ void PMTraceConsumer::HandlePclEvent(EVENT_RECORD* pEventRecord)
+                 case Nvidia_PCL::PCLMarker::PresentStart: {
+                     auto processId = pEventRecord->EventHeader.ProcessId;
+                     auto timestamp = pEventRecord->EventHeader.TimeStamp.QuadPart;
++                    if (mFrameLabReflexPid == processId) {
++                        std::lock_guard guard(mFrameLabReflexMutex);
++                        if (mFrameLabReflexFrames.size() < 8192) mFrameLabReflexFrames.push_back({fullFrameId, (uint64_t)timestamp});
++                        else mFrameLabReflexOverflow = true;
++                    }
+                     auto key = std::make_pair(frameId, processId);
+                     auto ij = mPclTimingDataByPclFrameId.find(key);
+                     if (ij != mPclTimingDataByPclFrameId.end()) {
+@@ -3730,4 +3736,4 @@ void PMTraceConsumer::SetAppTimingDataAsComplete(uint32_t processId, uint32_t ap
+         DebugAssert(ii->second.ProcessId == processId);
+         ii->second.PresentCompleted = true;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/PresentData/PresentMonTraceConsumer.hpp b/PresentData/PresentMonTraceConsumer.hpp
+index cf54761..95a2024 100644
+--- a/PresentData/PresentMonTraceConsumer.hpp
++++ b/PresentData/PresentMonTraceConsumer.hpp
+@@ -336,6 +336,12 @@ struct PMTraceConsumer
+     void DequeueProcessEvents(std::vector<ProcessEvent>& outProcessEvents);
+     void DequeuePresentEvents(std::vector<std::shared_ptr<PresentEvent>>& outPresentEvents);
+ 
++    struct FrameLabReflexFrame { uint64_t id; uint64_t timestamp; };
++    uint32_t mFrameLabReflexPid = 0;
++    std::mutex mFrameLabReflexMutex;
++    std::vector<FrameLabReflexFrame> mFrameLabReflexFrames;
++    bool mFrameLabReflexOverflow = false;
++
+     // Control of general event processing state for service capture start/stop without
+     // tearing down the underlying ETW session
+     //
+diff --git a/PresentData/PresentMonTraceSession.cpp b/PresentData/PresentMonTraceSession.cpp
+index 478fd49..57e130a 100644
+--- a/PresentData/PresentMonTraceSession.cpp
++++ b/PresentData/PresentMonTraceSession.cpp
+@@ -1,4 +1,4 @@
+-﻿// Copyright (C) 2017-2024 Intel Corporation
++// Copyright (C) 2017-2024 Intel Corporation
+ // Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved
+ // SPDX-License-Identifier: MIT
+ 
+@@ -487,7 +487,7 @@ ULONG PMTraceSession::Start(
+         sessionProps.Wnode.BufferSize = (ULONG) sizeof(TraceProperties);
+         sessionProps.Wnode.ClientContext = mTimestampType;          // Clock resolution to use when logging the timestamp for each event
+         sessionProps.Wnode.Flags = WNODE_FLAG_TRACED_GUID;
+-        sessionProps.LogFileMode = EVENT_TRACE_REAL_TIME_MODE;      // We have a realtime consumer, not writing to a log file
++        sessionProps.LogFileMode = EVENT_TRACE_REAL_TIME_MODE | EVENT_TRACE_INDEPENDENT_SESSION_MODE;
+         sessionProps.LoggerNameOffset = offsetof(TraceProperties, mSessionName);  // Location of session name; will be written by StartTrace()
+         sessionProps.BufferSize = 64;                                // Buffer size in KB
+         sessionProps.MinimumBuffers = 256;                           // Minimum number of buffers allocated for the session's buffer pool
+diff --git a/PresentMon/MainThread.cpp b/PresentMon/MainThread.cpp
+index f75c874..cef1d51 100644
+--- a/PresentMon/MainThread.cpp
++++ b/PresentMon/MainThread.cpp
+@@ -319,6 +319,7 @@ int wmain(int argc, wchar_t** argv)
+     pmConsumer.mTrackHybridPresent         = args.mTrackHybridPresent;
+     pmConsumer.mDisableOfflineBackpressure = args.mDisableOfflineBackpressure;
+     pmConsumer.mTrackPcLatency             = args.mTrackPcLatency;
++    if (args.mTrackPcLatency && args.mCSVOutput == CSVOutput::Stdout) pmConsumer.mFrameLabReflexPid = args.mTargetPid;
+     if (args.mTargetPid != 0) {
+         pmConsumer.mFilteredProcessIds = true;
+         pmConsumer.AddTrackedProcessForFiltering(args.mTargetPid);
+diff --git a/PresentMon/OutputThread.cpp b/PresentMon/OutputThread.cpp
+index 75e864a..8cf7ffc 100644
+--- a/PresentMon/OutputThread.cpp
++++ b/PresentMon/OutputThread.cpp
+@@ -1,4 +1,4 @@
+-﻿// Copyright (C) 2017-2024 Intel Corporation
++// Copyright (C) 2017-2024 Intel Corporation
+ // Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved
+ // SPDX-License-Identifier: MIT
+ 
+@@ -567,6 +567,10 @@ void Output(PMTraceSession const* pmSession)
+     std::vector<uint64_t> recordingToggleHistory;
+     std::vector<ProcessEvent> processEvents;
+     std::vector<std::shared_ptr<PresentEvent>> presentEvents;
++    std::vector<PMTraceConsumer::FrameLabReflexFrame> reflexFrames;
++    ULONGLONG lastEtwCheck = 0;
++    ULONG lostEtwEvents = 0;
++    ULONG lostEtwBuffers = 0;
+     processEvents.reserve(128);
+     presentEvents.reserve(1024);
+ 
+@@ -583,6 +587,36 @@ void Output(PMTraceSession const* pmSession)
+         UpdateProcessEvents(pmSession->mPMConsumer, &processEvents);
+         pmSession->mPMConsumer->DequeuePresentEvents(presentEvents);
+ 
++        auto& consumer = *pmSession->mPMConsumer;
++        if (consumer.mFrameLabReflexPid != 0) {
++            bool overflow;
++            {
++                std::lock_guard guard(consumer.mFrameLabReflexMutex);
++                reflexFrames.swap(consumer.mFrameLabReflexFrames);
++                overflow = consumer.mFrameLabReflexOverflow;
++                consumer.mFrameLabReflexOverflow = false;
++            }
++            const auto now = GetTickCount64();
++            if (pmSession->mIsRealtimeSession && now - lastEtwCheck >= 1000) {
++                lastEtwCheck = now;
++                EtwStatus status{};
++                if (pmSession->QueryEtwStatus(&status)) {
++                    overflow |= status.mEtwEventsLost != lostEtwEvents || status.mEtwBuffersLost != lostEtwBuffers;
++                    lostEtwEvents = status.mEtwEventsLost;
++                    lostEtwBuffers = status.mEtwBuffersLost;
++                }
++            }
++            if (overflow) reflexFrames.clear();
++            if (overflow) fwprintf(stdout, L"#FrameLabReflexLost\n");
++            for (const auto& frame : reflexFrames) {
++                if (frame.timestamp < static_cast<uint64_t>(pmSession->mStartTimestamp.QuadPart)) continue;
++                fwprintf(stdout, L"#FrameLabReflex,%u,%llu,%.6f\n", consumer.mFrameLabReflexPid,
++                    frame.id, pmSession->TimestampToMilliSeconds(frame.timestamp));
++            }
++            if (overflow || !reflexFrames.empty()) fflush(stdout);
++            reflexFrames.clear();
++        }
++
+         // Process all the collected events, and update the various tracking
+         // and statistics data structures.
+         if (!presentEvents.empty()) {
+@@ -661,4 +695,4 @@ void StopOutputThread()
+ 
+         DeleteCriticalSection(&gRecordingToggleCS);
+     }
+-}
+\ No newline at end of file
++}

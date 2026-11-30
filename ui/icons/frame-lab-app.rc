@@ -1,0 +1,2 @@
+// 这是 Windows EXE 的图标资源，供资源管理器、任务栏和任务管理器使用。
+IDI_FRAME_LAB_APP ICON "frame-lab-app.ico"

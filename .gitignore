@@ -1,0 +1,17 @@
+/build/
+/out/
+/Testing/
+.qtcreator/
+.vs/
+__pycache__/
+.venv/
+*.user
+*.log
+*.exe
+*.dll
+*.pdb
+*.sqlite*
+*.db
+.env*
+/tools/HardwareSensorBridge/bin/
+/tools/HardwareSensorBridge/obj/

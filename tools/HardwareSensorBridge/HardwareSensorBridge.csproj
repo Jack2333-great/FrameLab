@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>HardwareSensorBridge</AssemblyName>
+    <RootNamespace>FrameLab.HardwareSensorBridge</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- 锁定传递依赖，避免同一版本在两台机器解析出不同硬件库。 -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      LibreHardwareMonitor 负责只读访问不同厂商的传感器。
+      Qt 主程序不直接加载 .NET，而是通过本辅助进程接收 JSON 快照。
+    -->
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="System.Management" Version="10.0.2" />
+  </ItemGroup>
+</Project>

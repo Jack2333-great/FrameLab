@@ -1,0 +1,227 @@
+/* Frame Lab 白紫工作台：渐变、高光与投影塑造层次；主页背景单层绘制。 */
+QMainWindow, QWidget#centralwidget,
+QWidget#applicationShell, QStackedWidget#applicationPageStack,
+QWidget#gameTestPage, QWidget#overlayPage {
+    background: #f5f6f3;
+}
+QWidget { color: #24312e; font-family: 'Microsoft YaHei UI'; font-size: 13px; }
+QLabel { background: transparent; border: none; }
+QDialog { background: #f7f8f5; }
+QLabel#appTitle { font-size: 25px; font-weight: 700; color: #1d2925; }
+QLabel#appSubtitle, QLabel#chartHint, QLabel#captureHintLabel { color: #66736e; font-size: 12px; }
+QLabel#captureHintLabel { padding: 2px 0; }
+QLabel#captureStateLabel { color: #24685d; background: #e7f1ec; padding: 7px 13px; border-radius: 7px; font-weight: 600; }
+QFrame#capturePanel, QFrame#chartPanel, QFrame#benchmarkResultWidget,
+QFrame#fpsCard, QFrame#timeCard, QFrame#lowCard,
+QWidget[dashboardCard="true"] { background: #ffffff; border: 1px solid #e3e8e3; border-radius: 9px; }
+QLabel#capturePanelTitle, QLabel#chartPanelTitle, QLabel#benchmarkResultWidgetTitle,
+QLabel[sectionTitle="true"] { color: #26332f; font-size: 16px; font-weight: 600; }
+QLabel#fpsCardTitle, QLabel#timeCardTitle, QLabel#lowCardTitle,
+QLabel[cardCaption="true"] { color: #697773; font-size: 12px; font-weight: 600; }
+QLabel#fpsCardHint, QLabel#timeCardHint, QLabel#lowCardHint { color: #84908b; font-size: 11px; }
+QLabel#averageFpsValueLabel, QLabel#frameTimeValueLabel, QLabel#onePercentLowValueLabel {
+    color: #24312e; font-family: 'Segoe UI'; font-size: 32px; font-weight: 600; padding: 2px 0;
+}
+QLabel#averageFpsValueLabel { color: #24685d; }
+QLabel#benchmarkResultLabel { color: #34433e; font-size: 13px; padding: 8px 0; }
+QLabel#benchmarkProgressLabel { color: #62716a; font-size: 12px; }
+QProgressBar { background: #e8eee9; border: none; border-radius: 5px; color: #263c33; text-align: center; min-height: 16px; }
+QProgressBar::chunk { background: #448b72; border-radius: 5px; }
+QScrollArea#resultScrollArea, QScrollArea#overlaySettingsScroll,
+QScrollArea#overlaySettingsScroll > QWidget > QWidget { background: transparent; border: none; }
+QScrollArea#gameTestPage, QScrollArea#gameTestPage > QWidget > QWidget { background: #f5f6f3; border: none; }
+QScrollBar:vertical { background: transparent; width: 9px; margin: 0; }
+QScrollBar::handle:vertical { background: #c9d3cc; border-radius: 4px; min-height: 24px; }
+QScrollBar::handle:vertical:hover { background: #aebdb2; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
+QPushButton { background: #ffffff; color: #2b3933; border: 1px solid #d5ded7; border-radius: 7px; padding: 8px 14px; min-height: 20px; font-weight: 500; }
+QPushButton:hover { background: #f1f6f2; border-color: #93b09f; }
+QPushButton:pressed { background: #e6eee7; }
+QPushButton:focus { border-color: #4f967b; }
+QPushButton:disabled { color: #a5afa9; background: #f1f3f0; border-color: #e4e9e4; }
+QPushButton#startCaptureButton, QPushButton#startBenchmarkButton,
+QPushButton[primary="true"] { background: #24685d; color: #ffffff; border-color: #24685d; font-weight: 600; }
+QPushButton#startCaptureButton:hover, QPushButton#startBenchmarkButton:hover,
+QPushButton[primary="true"]:hover { background: #1c554c; border-color: #1c554c; }
+QPushButton#startCaptureButton:disabled, QPushButton#startBenchmarkButton:disabled,
+QPushButton[primary="true"]:disabled { background: #dce8e1; color: #8ba499; border-color: #dce8e1; }
+QLineEdit, QComboBox, QSpinBox, QKeySequenceEdit, QFontComboBox {
+    background: #ffffff; color: #24312e; border: 1px solid #d7e0d9; border-radius: 7px;
+    padding: 7px 9px; min-height: 21px; selection-background-color: #a8c9b8;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QKeySequenceEdit:focus { border-color: #4f967b; }
+QLineEdit:disabled, QComboBox:disabled { color: #9ba8a0; background: #f2f4f1; }
+QComboBox QAbstractItemView { background: #ffffff; color: #24312e; selection-background-color: #e5f0e9; selection-color: #173e32; }
+QComboBox::drop-down { border: none; width: 28px; }
+QComboBox::down-arrow { image: url(:/ui/icons/chevron-down.svg); width: 12px; height: 8px; }
+QSpinBox::up-button, QSpinBox::down-button { background: #f2f5f1; border: none; width: 19px; }
+QCheckBox { spacing: 8px; color: #3f4d47; }
+QCheckBox::indicator { width: 16px; height: 16px; background: #ffffff; border: 1px solid #aab9ae; border-radius: 4px; }
+QCheckBox::indicator:hover { border-color: #4f967b; }
+QCheckBox::indicator:checked { background: #24685d; border-color: #24685d; image: url(:/ui/icons/check.svg); }
+QCheckBox::indicator:disabled { background: #f0f2ef; border-color: #d9e0da; }
+QStatusBar { background: #ffffff; color: #68766e; border-top: 1px solid #e3e8e3; font-size: 12px; }
+QToolTip { background: #ffffff; color: #24312e; border: 1px solid #cbd8cd; padding: 5px; }
+QTableWidget, QListWidget { background: #ffffff; color: #26342e; border: 1px solid #e1e7e1; border-radius: 8px; gridline-color: #e9eee9; alternate-background-color: #f8faf7; }
+QTableWidget::item { padding: 5px 8px; }
+QTableWidget::item:selected, QListWidget::item:selected { background: #dfeee5; color: #183c2f; }
+QHeaderView::section { background: #f2f5f1; color: #66746d; border: none; border-bottom: 1px solid #dfe7df; padding: 9px; font-weight: 600; }
+QListWidget::item { min-height: 27px; padding: 3px 7px; border-radius: 4px; }
+/* 左栏安静地承载导航；只有当前页面使用实色标记。 */
+QWidget#applicationSidebar { background: #edf1eb; border-right: 1px solid #dfe6df; }
+QLabel#sidebarBrand { color: #1e3028; font-family: 'Segoe UI'; font-size: 22px; font-weight: 700; }
+QLabel#sidebarCaption, QLabel#sidebarVersion { color: #718077; font-size: 11px; }
+QPushButton[navigation="true"] { text-align: left; background: transparent; border: none; border-radius: 7px; color: #526158; padding: 10px 14px; font-size: 14px; }
+QPushButton[navigation="true"]:hover { background: #e3eae2; color: #21362b; }
+QPushButton[navigation="true"]:checked { background: #d7e7da; color: #215a48; font-weight: 600; }
+QLabel[pageTitle="true"] { color: #20302a; font-size: 26px; font-weight: 700; }
+QLabel[pageSubtitle="true"] { color: #6a7770; font-size: 13px; }
+QLabel[cardValue="true"] { color: #233e31; font-family: 'Segoe UI'; font-size: 24px; font-weight: 600; }
+QLabel#homeCpuValue, QLabel#homeGpuValue { font-family: 'Microsoft YaHei UI'; font-size: 17px; font-weight: 600; }
+QLabel[historyList="true"] { color: #43524a; font-size: 13px; padding-top: 4px; }
+QLabel#overlayTargetStatus { color: #24685d; }
+QLabel#overlaySensorStatus { color: #697870; }
+QLabel#overlaySensorStatus[error="true"] { color: #a43c31; }
+/* 自绘标题栏与系统窗口按钮同样保持浅色，不让顶部成为视觉断层。 */
+QWidget#windowTitleBar { background: #ffffff; border-bottom: 1px solid #e2e8e2; }
+QLabel#titleBarMark { color: #347b62; font-size: 14px; }
+QLabel#titleBarText { color: #56645a; font-size: 12px; }
+QWidget#windowTitleBar QPushButton { background: transparent; border: none; border-radius: 11px; padding: 0; min-height: 0; }
+QWidget#windowTitleBar QPushButton:hover { background: #edf2ec; }
+QWidget#windowTitleBar QPushButton:pressed { background: #e3eae2; }
+QPushButton#windowCloseButton:hover { background: #c6453f; }
+QPushButton#windowCloseButton:pressed { background: #a93230; }
+
+/* 最终白紫视觉层：保留现有语义选择器，只统一替换材质与强调色。 */
+QMainWindow, QWidget#centralwidget, QWidget#applicationShell,
+QStackedWidget#applicationPageStack, QWidget#gameTestPage,
+QWidget#overlayPage, QDialog {
+    background: #f7f6fc; color: #312b42;
+}
+QWidget { color: #312b42; }
+QWidget#homePage, QWidget#homeLeftColumn, QWidget#homeGameSpace { background: transparent; border: none; }
+QScrollArea#gameTestPage, QScrollArea#gameTestPage > QWidget > QWidget { background: #f7f6fc; border: none; }
+QLabel#appTitle, QLabel[pageTitle="true"] { color: #31254c; }
+QLabel[pageSubtitle="true"], QLabel#appSubtitle, QLabel#chartHint, QLabel#captureHintLabel { color: #817895; }
+QLabel[sectionTitle="true"], QLabel#capturePanelTitle,
+QLabel#chartPanelTitle, QLabel#benchmarkResultWidgetTitle { color: #3b2f5c; }
+QFrame#capturePanel, QFrame#chartPanel, QFrame#benchmarkResultWidget,
+QFrame#fpsCard, QFrame#timeCard, QFrame#lowCard,
+QWidget[dashboardCard="true"] {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #ffffff,stop:1 #f7f4ff);
+    border: 1px solid #ded7ef; border-radius: 13px;
+}
+QWidget#homeCountersCard { border-radius: 12px; }
+QWidget#homeHardwareCard { border-radius: 14px; }
+QWidget[hardwareRow="true"] { border-top: 1px solid #eee9f6; background: transparent; }
+QLabel[hardwareGlyph="true"] {
+    color: #7252b7; background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #e8dfff,stop:1 #fbf9ff);
+    border: 1px solid #d9cbf5; border-radius: 7px; font-size: 11px; font-weight: 700;
+}
+QLabel[hardwareCaption="true"] { color: #7965a8; font-size: 11px; font-weight: 600; }
+QLabel[hardwareValue="true"] { color: #3a324e; font-size: 12px; }
+QLabel[cardCaption="true"], QLabel#fpsCardTitle, QLabel#timeCardTitle,
+QLabel#lowCardTitle { color: #837796; }
+QLabel[cardValue="true"] { color: #493471; }
+QLabel#homeCpuValue, QLabel#homeGpuValue { font-size: 12px; font-weight: 500; }
+QLabel#averageFpsValueLabel { color: #7955c5; }
+QLabel#frameTimeValueLabel, QLabel#onePercentLowValueLabel { color: #36284f; }
+QLabel#captureStateLabel { color: #6644ae; background: #efe8ff; }
+QPushButton {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #ffffff,stop:1 #f1ecff);
+    color: #554478; border: 1px solid #d6caee; border-radius: 8px;
+}
+QPushButton:hover { background: #f1eaff; border-color: #a88bdf; }
+QPushButton:pressed { background: #e7dcfa; }
+QPushButton:focus { border-color: #8e6bd9; }
+QPushButton#startCaptureButton, QPushButton#startBenchmarkButton,
+QPushButton[primary="true"] {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #9879e9,stop:1 #7253cb);
+    color: white; border-color: #6848be;
+}
+QPushButton#startCaptureButton:hover, QPushButton#startBenchmarkButton:hover,
+QPushButton[primary="true"]:hover { background: #6745bd; border-color: #5935af; }
+QPushButton#startCaptureButton:disabled, QPushButton#startBenchmarkButton:disabled,
+QPushButton[primary="true"]:disabled { background: #e9e4f1; color: #aaa1bb; border-color: #e1dae9; }
+QLineEdit, QComboBox, QSpinBox, QKeySequenceEdit, QFontComboBox {
+    color: #352d47; border-color: #d9cee9; selection-background-color: #c6b1ee;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QKeySequenceEdit:focus { border-color: #8e6bd9; }
+QComboBox QAbstractItemView { color: #352d47; selection-background-color: #eee5ff; selection-color: #3d2b68; }
+QCheckBox { color: #51465f; }
+QCheckBox::indicator { border-color: #afa1c3; }
+QCheckBox::indicator:checked { background: #7955c5; border-color: #7955c5; }
+QProgressBar { background: #eee9f7; color: #423360; }
+QProgressBar::chunk { background: #8463d1; }
+QTableWidget, QListWidget { color: #382e4c; border-color: #e4dcf0; alternate-background-color: #faf8fe; }
+QTableWidget::item:selected, QListWidget::item:selected { background: #eee6ff; color: #3f2b6d; }
+QHeaderView::section { background: #f4f0fa; color: #77698d; border-bottom-color: #e8e0f2; }
+QWidget#applicationSidebar {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #ffffff,stop:1 #efebf9);
+    border-right: 1px solid #dad4ee;
+}
+QLabel#sidebarBrand { color: #3c2c65; }
+QLabel#sidebarCaption, QLabel#sidebarVersion { color: #8c81a9; }
+QPushButton[navigation="true"] { color: #665c7e; }
+QPushButton[navigation="true"]:hover { background: #ece5f9; color: #49356f; }
+QPushButton[navigation="true"]:checked {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #ffffff,stop:1 #ede6ff);
+    color: #6344b2; border: 1px solid #d3c6f2;
+}
+QWidget#windowTitleBar { background: #ffffff; border-bottom-color: #e8e1f1; }
+QLabel#titleBarMark { color: #7955c5; }
+QLabel#titleBarText { color: #665977; }
+QStatusBar { border-top-color: #e8e1f1; }
+QLabel#overlayTargetStatus { color: #6747ad; }
+
+/* 完整测试结果：分数是焦点，八项指标分组，来源与达标依据放在末尾。 */
+QWidget#resultContent, QWidget#benchmarkResultView { background: transparent; border: none; }
+QLabel#benchmarkResultLabel { color: #817895; padding: 14px 4px; }
+QFrame#resultScoreHero {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #f3edff,stop:1 #ffffff);
+    border: 1px solid #d8c8f5; border-radius: 12px;
+}
+QLabel#resultScoreCaption { color: #71589d; font-size: 11px; font-weight: 600; }
+QLabel#resultScoreValue { color: #6d49bd; font-size: 31px; font-weight: 700; }
+QLabel#resultEligibilityLabel { color: #9a5b45; font-size: 12px; font-weight: 600; }
+QLabel#resultEligibilityLabel[candidate="true"] { color: #6750a5; }
+QLabel#resultReasonLabel { color: #827694; font-size: 11px; }
+QLabel[resultSectionTitle="true"] { color: #46365e; font-size: 12px; font-weight: 700; padding-top: 3px; }
+QFrame[resultMetric="true"] {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #ffffff,stop:1 #f8f5ff);
+    border: 1px solid #e3daf3; border-radius: 9px;
+}
+QLabel[resultMetricCaption="true"] { color: #887a9c; font-size: 10px; font-weight: 600; }
+QLabel[resultMetricValue="true"] { color: #342746; font-size: 17px; font-weight: 700; }
+QLabel#resultAverageFpsValue, QLabel#resultOnePercentLowValue { color: #7152bd; }
+QFrame#resultDetails { background: #f7f4fc; border: 1px solid #e4dcf0; border-radius: 9px; }
+QLabel#resultFrameCountValue, QLabel#resultDurationValue,
+QLabel#resultTrustLabel, QLabel#resultFinishReasonLabel { color: #615571; font-size: 11px; }
+
+/* 双层外壳：浅白地板承载工具栏/导航，纯白内容面在地板上留出连续边距。 */
+QMainWindow, QWidget#applicationShell, QWidget#windowTitleBar, QStatusBar {
+    background: #f5f3f7; border: none;
+}
+QWidget#applicationSidebar { background: transparent; border: none; }
+QFrame#workspaceSurface { background: #ffffff; border: 1px solid #e8e3ee; border-radius: 24px; }
+QStackedWidget#applicationPageStack, QWidget#gameTestPage,
+QWidget#overlayPage, QWidget#centralwidget,
+QScrollArea#gameTestPage, QScrollArea#gameTestPage > QWidget > QWidget {
+    background: #ffffff; border: none;
+}
+QWidget#windowTitleBar QPushButton { color: #756b80; font-size: 13px; }
+QWidget#windowTitleBar QPushButton:disabled { color: #c6bfcd; background: transparent; }
+QWidget#windowTitleBar QPushButton:hover { background: #eae5f0; }
+QWidget#windowTitleBar QPushButton::menu-indicator { image: none; }
+QPushButton#windowCloseButton:hover { background: #c6453f; }
+QLabel#titleBarText { color: #8b8195; }
+QMenu { background: #ffffff; color: #554478; border: 1px solid #e4ddec; padding: 5px; }
+QMenu::item { padding: 7px 22px; border-radius: 5px; }
+QMenu::item:selected { background: #eee7f8; }
+
+/* 二级表单使用独立内容卡：层次来自边界、留白和标题，而不是只改变文字颜色。 */
+QGroupBox {
+    background: #ffffff; border: 1px solid #e4daef; border-radius: 12px;
+    margin-top: 14px; color: #785896; font-size: 13px; font-weight: 600;
+}
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 16px; padding: 0 5px; }
